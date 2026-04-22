@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>❤️❤️</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  height:100vh;
+  overflow:hidden;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background: radial-gradient(circle at bottom, #0c1a2b 0%, #112240 40%, #1b2c52 70%, #09101f 100%);
+}
+
+/* Canvas */
+canvas{
+  position:fixed;
+  top:0;
+  left:0;
+  z-index:0;
+}
+
+/* Container */
+.container{
+  position:relative;
+  z-index:2;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+/* ===== GLOW LỚN PHÙ HỢP ẢNH DỌC ===== */
+.glow{
+  position:absolute;
+  width:110%;
+  height:110%;
+  max-width:1000px;
+  max-height:1000px;
+  border-radius:40px;
+  background: radial-gradient(circle,
+      rgba(255,230,150,1) 0%,
+      rgba(255,210,120,0.9) 20%,
+      rgba(255,200,100,0.6) 40%,
+      rgba(255,180,80,0.3) 60%,
+      transparent 75%);
+  filter:blur(70px);
+  opacity:0;
+  transition:2s ease;
+  z-index:1;
+}
+
+/* ===== ẢNH TỰ CO KHÔNG CẮT ===== */
+.profile{
+  max-height:85vh;
+  max-width:92vw;
+  width:auto;
+  height:auto;
+  object-fit:contain;
+  border-radius:30px;
+  cursor:pointer;
+  z-index:2;
+  box-shadow:0 30px 80px rgba(0,0,0,0.8); /* chỉ bóng đổ nhẹ */
+  transition:0.6s ease;
+}
+
+/* VIỀN SÁNG CHỈ KHI NHẠC PHÁT */
+.music-playing .profile{
+  box-shadow:
+      0 0 35px rgba(255,215,120,1),
+      0 0 80px rgba(255,200,100,0.9),
+      0 0 150px rgba(255,190,80,0.6),
+      0 30px 80px rgba(0,0,0,0.8);
+}
+
+/* Đung đưa nhẹ */
+@keyframes float{
+  0%{ transform:rotate(-1.5deg) scale(1); }
+  50%{ transform:rotate(1.5deg) scale(1.02); }
+  100%{ transform:rotate(-1.5deg) scale(1); }
+}
+
+.music-playing .profile{
+  animation: float 5s ease-in-out infinite;
+}
+
+</style>
+</head>
+<body>
+
+<canvas id="sky"></canvas>
+
+<div class="container">
+  <div class="glow"></div>
+  <img src="1.png" class="profile" id="profile">
+</div>
+
+<audio id="music" src="1.mp3"></audio>
+
+<script>
+const canvas = document.getElementById("sky");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let stars=[];
+let meteors=[];
+
+/* Stars */
+for(let i=0;i<250;i++){
+  stars.push({
+    x:Math.random()*canvas.width,
+    y:Math.random()*canvas.height,
+    r:Math.random()*1.5,
+    a:Math.random(),
+    speed:Math.random()*0.02
+  });
+}
+
+/* Shooting Star */
+function createMeteor(){
+  meteors.push({
+    x:Math.random()*canvas.width,
+    y:0,
+    length:Math.random()*120+80,
+    speed:Math.random()*6+4
+  });
+}
+
+setInterval(createMeteor,4000);
+
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  for(let s of stars){
+    ctx.beginPath();
+    ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx.fillStyle="rgba(255,255,255,"+s.a+")";
+    ctx.fill();
+    s.a+=s.speed;
+    if(s.a<=0||s.a>=1) s.speed=-s.speed;
+  }
+
+  for(let i=0;i<meteors.length;i++){
+    let m=meteors[i];
+    ctx.beginPath();
+    let gradient=ctx.createLinearGradient(m.x,m.y,m.x-m.length,m.y-m.length);
+    gradient.addColorStop(0,"rgba(255,255,255,1)");
+    gradient.addColorStop(1,"rgba(255,255,255,0)");
+    ctx.strokeStyle=gradient;
+    ctx.lineWidth=2;
+    ctx.moveTo(m.x,m.y);
+    ctx.lineTo(m.x-m.length,m.y-m.length);
+    ctx.stroke();
+
+    m.x+=m.speed;
+    m.y+=m.speed;
+
+    if(m.x>canvas.width||m.y>canvas.height){
+      meteors.splice(i,1);
+    }
+  }
+
+  requestAnimationFrame(draw);
+}
+draw();
+
+/* Music */
+const profile=document.getElementById("profile");
+const music=document.getElementById("music");
+
+profile.addEventListener("click",()=>{
+  if(music.paused){
+    music.play();
+    document.body.classList.add("music-playing");
+  }else{
+    music.pause();
+    document.body.classList.remove("music-playing");
+  }
+});
+
+window.addEventListener("resize",()=>{
+  canvas.width=window.innerWidth;
+  canvas.height=window.innerHeight;
+});
+</script>
+
+</body>
+</html>
